@@ -1,0 +1,60 @@
+
+name: Export THE INDEX articles
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: write
+
+jobs:
+  export-articles:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Fetch published articles
+        env:
+          SUPABASE_URL: ${{ secrets.THE_INDEX_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.THE_INDEX_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Missing Supabase secrets."
+            exit 1
+          fi
+
+          BASE_URL="${SUPABASE_URL%/}"
+
+          curl --fail --silent --show-error --get \
+            "$BASE_URL/rest/v1/posts" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "Accept: application/json" \
+            --data-urlencode "select=title,slug,excerpt,content_html,featured_image,published_at,updated_at,seo_title,meta_description,canonical_url,no_index" \
+            --data-urlencode "status=eq.PUBLISHED" \
+            --data-urlencode "no_index=eq.false" \
+            --data-urlencode "order=published_at.desc" \
+            --data-urlencode "limit=1000" \
+            -o /tmp/articles.json
+
+          mkdir -p audit
+          jq 'if type == "array" then . else error("Unexpected response") end' /tmp/articles.json > audit/articles.json
+
+          echo "Fetched $(jq 'length' audit/articles.json) articles."
+
+      - name: Save export to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audit/articles.json
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Update published article audit export"
+            git push
+          fi
