@@ -1,46 +1,24 @@
 import { NextResponse } from "next/server";
-import { supabase } from "../../../lib/supabase";
+import { getPublishedArticles } from "../../../lib/articles";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
-  const query = searchParams.get("q")?.trim();
+  const query = (searchParams.get("q") || "").trim().toLowerCase();
 
   if (!query) {
     return NextResponse.json({ articles: [] });
   }
 
-  const { data, error } = await supabase
-    .from("articles")
-    .select(`
-      id,
-      title,
-      slug,
-      excerpt,
-      featured_image,
-      published_at,
-      categories (
-        id,
-        name,
-        slug
-      )
-    `)
-    .eq("published", true)
-    .or(
-      `title.ilike.%${query}%,excerpt.ilike.%${query}%`
+  const articles = await getPublishedArticles(1000);
+  const results = articles
+    .filter((article) =>
+      [article.title, article.excerpt, article.content_html]
+        .some((value) => (value || "").toLowerCase().includes(query))
     )
-    .order("published_at", { ascending: false })
-    .limit(30);
+    .slice(0, 30)
+    .map(({ id, title, slug, excerpt, featured_image, published_at, categories }) => ({
+      id, title, slug, excerpt, featured_image, published_at, categories,
+    }));
 
-  if (error) {
-    console.error("Search error:", error);
-
-    return NextResponse.json(
-      { error: "Search failed" },
-      { status: 500 }
-    );
-  }
-
-  return NextResponse.json({
-    articles: data || []
-  });
+  return NextResponse.json({ articles: results });
 }

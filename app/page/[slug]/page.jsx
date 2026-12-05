@@ -5,92 +5,49 @@ import {
   getCategories,
   getPages,
   getSocialLinks,
+  getPageBySlug,
 } from "../../../lib/site";
-import { supabase } from "../../../lib/supabase";
 
 export const revalidate = 60;
 
-async function getPage(slug) {
-  const { data, error } = await supabase
-    .from("pages")
-    .select("*")
-    .eq("slug", slug)
-    .eq("published", true)
-    .maybeSingle();
-
-  if (error) {
-    console.error("Page error:", error);
-    return null;
-  }
-
-  return data;
-}
-
 export async function generateMetadata({ params }) {
-  const page = await getPage(params.slug);
-  const settings = await getSiteSettings();
+  const [page, settings] = await Promise.all([
+    getPageBySlug(params.slug),
+    getSiteSettings(),
+  ]);
 
-  const siteName =
-    settings?.site_name || "THE INDEX";
+  const siteName = settings?.site_name || "THE INDEX";
 
-  if (!page) {
-    return {
-      title: `Page not found | ${siteName}`,
-    };
-  }
+  if (!page) return { title: `Page not found | ${siteName}` };
 
   return {
-    title:
-      page.meta_title ||
-      `${page.title} | ${siteName}`,
-
+    title: page.meta_title || `${page.title} | ${siteName}`,
     description:
       page.meta_description ||
       settings?.meta_description ||
       settings?.blog_description ||
       settings?.tagline ||
       `Read ${page.title} on ${siteName}.`,
-
-    alternates: {
-      canonical: `/page/${page.slug}`,
-    },
+    alternates: { canonical: `/page/${page.slug}` },
+    robots: page.no_index ? { index: false, follow: false } : undefined,
   };
 }
 
-export default async function CustomPage({
-  params,
-}) {
-  const [
-    page,
-    settings,
-    categories,
-    pages,
-    socialLinks,
-  ] = await Promise.all([
-    getPage(params.slug),
+export default async function CustomPage({ params }) {
+  const [page, settings, categories, pages, socialLinks] = await Promise.all([
+    getPageBySlug(params.slug),
     getSiteSettings(),
     getCategories(),
     getPages(),
     getSocialLinks(),
   ]);
 
-  if (!page) {
-    notFound();
-  }
-
-  const siteName =
-    settings?.site_name || "THE INDEX";
-
-  const description =
-    settings?.blog_description ||
-    settings?.tagline ||
-    settings?.meta_description ||
-    "";
+  if (!page) notFound();
 
   return (
     <SiteChrome
-      siteName={siteName}
-      description={description}
+      siteName={settings?.site_name || "THE INDEX"}
+      description={settings?.blog_description || settings?.tagline || settings?.meta_description || ""}
       categories={categories}
       pages={pages}
       socialLinks={socialLinks}
@@ -100,13 +57,9 @@ export default async function CustomPage({
           <header className="article-header">
             <h1>{page.title}</h1>
           </header>
-
           <article
             className="article-content"
-            dangerouslySetInnerHTML={{
-              __html:
-                page.content_html || "",
-            }}
+            dangerouslySetInnerHTML={{ __html: page.content_html || "" }}
           />
         </div>
       </main>

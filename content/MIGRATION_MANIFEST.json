@@ -1,0 +1,19 @@
+{
+  "source": "Supabase public tables exported from THE INDEX",
+  "counts": {
+    "pages": 5,
+    "authors": 2,
+    "articles": 21,
+    "categories": 3,
+    "social_links": 0,
+    "site_settings": 1,
+    "post_categories": 21
+  },
+  "notes": [
+    "All source article/page/category/settings fields retained.",
+    "Article category objects and category_ids are attached for compatibility with existing lib/articles.js output.",
+    "Public author label set to THE INDEX Editorial Team; original author_id retained.",
+    "No profile email addresses included.",
+    "post_categories relations preserved in post-categories.json."
+  ]
+}
