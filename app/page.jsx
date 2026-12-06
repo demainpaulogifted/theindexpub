@@ -1,6 +1,7 @@
 import Link from "next/link"
 import SiteChrome from "../components/SiteChrome"
 import AdBanner from "../components/AdBanner"
+import ArticleImage from "../components/ArticleImage"
 
 import {
   getSiteSettings,
@@ -85,10 +86,9 @@ export default async function HomePage() {
                   <div key={article.id}>
                     <article className="article-card">
                       {article.featured_image ? (
-                        <img
+                        <ArticleImage
                           src={article.featured_image}
-                          alt={article.title}
-                          className="article-image"
+                          alt={article.featured_image_alt || article.title}
                         />
                       ) : (
                         <div className="article-image" />

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import ArticleImage from "../../../components/ArticleImage";
 import SiteChrome from "../../../components/SiteChrome";
 import {
   getSiteSettings,
@@ -59,7 +60,10 @@ export default async function CategoryPage({ params }) {
               {articles.map((article) => (
                 <article className="article-card" key={article.id}>
                   {article.featured_image ? (
-                    <img src={article.featured_image} alt={article.title} className="article-image" />
+                    <ArticleImage
+                      src={article.featured_image}
+                      alt={article.featured_image_alt || article.title}
+                    />
                   ) : (
                     <div className="article-image" />
                   )}

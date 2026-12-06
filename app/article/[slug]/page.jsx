@@ -5,6 +5,7 @@ import SiteChrome from "../../../components/SiteChrome"
 import ViewTracker from "../../../components/ViewTracker"
 import AdBanner from "../../../components/AdBanner"
 import ArticleActions from "../../../components/ArticleActions"
+import ArticleImage from "../../../components/ArticleImage"
 
 import {
   getSiteSettings,
@@ -251,10 +252,10 @@ export default async function ArticlePage({ params }) {
             </header>
 
             {article.featured_image && (
-              <img
+              <ArticleImage
                 src={article.featured_image}
-                alt={article.title}
-                className="article-image"
+                alt={article.featured_image_alt || article.title}
+                priority
                 style={{
                   maxWidth: "900px",
                   width: "100%",
@@ -361,9 +362,9 @@ export default async function ArticlePage({ params }) {
                         }}
                       >
                         {recommended.featured_image && (
-                          <img
+                          <ArticleImage
                             src={recommended.featured_image}
-                            alt={recommended.title}
+                            alt={recommended.featured_image_alt || recommended.title}
                             style={{
                               width: "100%",
                               aspectRatio: "16 / 9",
