@@ -1,14 +1,15 @@
-import { getPublishedArticles } from "../lib/articles";
+import { getPublishedArticles, getAllBrands } from "../lib/articles";
 import { getCategories, getPages, getSiteSettings } from "../lib/site";
 
 export const revalidate = 3600;
 
 export default async function sitemap() {
-  const [articles, categories, pages, settings] = await Promise.all([
+  const [articles, categories, pages, settings, brands] = await Promise.all([
     getPublishedArticles(1000),
     getCategories(),
     getPages(),
     getSiteSettings(),
+    getAllBrands(),
   ]);
 
   const siteUrl = (
@@ -31,6 +32,12 @@ export default async function sitemap() {
       lastModified: new Date(article.updated_at || article.published_at || now),
       changeFrequency: "weekly",
       priority: 0.8,
+    })),
+    ...brands.map((brand) => ({
+      url: `${siteUrl}/brand/${brand.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.65,
     })),
     ...categories.map((category) => ({
       url: `${siteUrl}/category/${category.slug}`,
