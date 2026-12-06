@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import Script from "next/script" // <-- ADDED: Next.js Script component
 
 import SiteChrome from "../../../components/SiteChrome"
 import ViewTracker from "../../../components/ViewTracker"
@@ -214,12 +213,6 @@ export default async function ArticlePage({ params }) {
 
   return (
     <>
-      {/* ✅ NEW: VIGNETTE BANNER (Zone: 11900792) - ONLY loads on article pages */}
-      <Script
-        src="https://n6wxm.com/vignette.min.js"
-        data-zone="11900792"
-        strategy="afterInteractive"
-      />
 
       <SiteChrome
         siteName={settings?.site_name || "THE INDEX"}
